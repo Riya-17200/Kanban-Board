@@ -1,0 +1,213 @@
+
+/* General Styling */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f6ff;
+    color: #1e293b;
+    padding: 30px;
+}
+
+/* Header */
+header {
+    background-color: #172033;
+    color: white;
+    padding: 25px 30px;
+    border-radius: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.kanban {
+    font-size: 30px;
+    font-weight: bold;
+}
+
+header p {
+    color: #93c5fd;
+    font-size: 14px;
+}
+
+/* Add New Task Section */
+body > section {
+    background-color: white;
+    padding: 30px;
+    border-radius: 18px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+body > section h2 {
+    font-size: 24px;
+    margin-bottom: 20px;
+}
+
+form {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+form input,
+form select {
+    padding: 17px;
+    border: 1px solid #dce1e8;
+    border-radius: 12px;
+    font-size: 16px;
+}
+
+form input {
+    flex: 2;
+}
+
+form select {
+    flex: 1;
+    background-color: white;
+}
+
+form button {
+    flex: 0.8;
+    padding: 17px;
+    background-color: #3567ed;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+form button:hover {
+    background-color: #244fc5;
+}
+
+/* Kanban Board */
+.kanban-board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.kanban-board > h2 {
+    grid-column: 1 / -1;
+    font-size: 26px;
+    margin-bottom: -5px;
+}
+
+/* Board Columns */
+.kanban-board > section {
+    padding: 20px;
+    border-radius: 20px;
+    min-height: 590px;
+    border: 1px solid transparent;
+}
+
+.To-do {
+    background-color: #e8f0ff;
+    border-color: #d5e3ff !important;
+}
+
+.In-progress {
+    background-color: #fff3e5;
+    border-color: #ffe5c4 !important;
+}
+
+.Completed {
+    background-color: #e8f7f0;
+    border-color: #d1efdf !important;
+}
+
+/* Column Headings */
+.kanban-board section h2 {
+    font-size: 23px;
+    margin-bottom: 20px;
+}
+
+/* Task Cards */
+.task-list,
+.task-card {
+    background-color: white;
+    padding: 22px;
+    border-radius: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+.task-list h3,
+.task-card h3 {
+    font-size: 18px;
+    margin-bottom: 17px;
+}
+
+.task-list p,
+.task-card p {
+    color: #64748b;
+    font-size: 14px;
+    margin-top: 15px;
+}
+
+/* Priority Labels */
+.priority-high,
+.priority-medium,
+.priority-low {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.priority-high {
+    background-color: #ffe5e5;
+    color: #dc2626;
+}
+
+.priority-medium {
+    background-color: #fff1cc;
+    color: #b77905;
+}
+
+.priority-low {
+    background-color: #d9f5e9;
+    color: #07834e;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    body {
+        padding: 15px;
+    }
+
+    .kanban-board {
+        grid-template-columns: 1fr;
+    }
+
+    .kanban-board > section {
+        min-height: auto;
+    }
+
+    form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    form input,
+    form select,
+    form button {
+        width: 100%;
+    }
+
+    header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
