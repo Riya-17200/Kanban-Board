@@ -1,5 +1,8 @@
 
-/* General Styling */
+/* ==========================================
+   1. GENERAL STYLING
+========================================== */
+
 * {
     margin: 0;
     padding: 0;
@@ -7,15 +10,19 @@
 }
 
 body {
-    font-family: Arial, sans-serif;
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
     background-color: #f5f6ff;
     color: #1e293b;
     padding: 30px;
 }
 
-/* Header */
+
+/* ==========================================
+   2. HEADER
+========================================== */
+
 header {
-    background-color: #172033;
+    background: linear-gradient(120deg, #172033, #263b60);
     color: white;
     padding: 25px 30px;
     border-radius: 15px;
@@ -23,19 +30,26 @@ header {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 30px;
+    box-shadow: 0 8px 25px rgba(23, 32, 51, 0.12);
 }
 
 .kanban {
     font-size: 30px;
     font-weight: bold;
+    letter-spacing: 1px;
 }
 
 header p {
     color: #93c5fd;
     font-size: 14px;
+    letter-spacing: 0.5px;
 }
 
-/* Add New Task Section */
+
+/* ==========================================
+   3. ADD NEW TASK SECTION
+========================================== */
+
 body > section {
     background-color: white;
     padding: 30px;
@@ -61,10 +75,19 @@ form select {
     border: 1px solid #dce1e8;
     border-radius: 12px;
     font-size: 16px;
+    outline: none;
+    transition: 0.25s ease;
+}
+
+form input:focus,
+form select:focus {
+    border-color: #3567ed;
+    box-shadow: 0 0 0 4px rgba(53, 103, 237, 0.1);
 }
 
 form input {
     flex: 2;
+    min-width: 0;
 }
 
 form select {
@@ -75,39 +98,38 @@ form select {
 form button {
     flex: 0.8;
     padding: 17px;
-    background-color: #3567ed;
+    background: linear-gradient(135deg, #3567ed, #244fc5);
     color: white;
     border: none;
     border-radius: 12px;
     font-size: 16px;
     font-weight: bold;
     cursor: pointer;
-    transition: 0.3s;
+    transition: 0.3s ease;
 }
 
 form button:hover {
-    background-color: #244fc5;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(53, 103, 237, 0.25);
 }
 
-/* Kanban Board */
+
+/* ==========================================
+   4. KANBAN BOARD
+========================================== */
+
 .kanban-board {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px;
 }
 
-.kanban-board > h2 {
-    grid-column: 1 / -1;
-    font-size: 26px;
-    margin-bottom: -5px;
-}
-
-/* Board Columns */
 .kanban-board > section {
     padding: 20px;
     border-radius: 20px;
     min-height: 590px;
     border: 1px solid transparent;
+    transition: 0.3s ease;
 }
 
 .To-do {
@@ -125,44 +147,68 @@ form button:hover {
     border-color: #d1efdf !important;
 }
 
-/* Column Headings */
+
+/* ==========================================
+   5. COLUMN HEADINGS
+========================================== */
+
 .kanban-board section h2 {
-    font-size: 23px;
-    margin-bottom: 20px;
+    font-size: 21px;
+    margin-bottom: 22px;
+    font-weight: 700;
+    color: #24324a;
 }
 
-/* Task Cards */
-.task-list,
+
+/* ==========================================
+   6. TASK CARDS
+========================================== */
+
+.task-list {
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+}
+
 .task-card {
     background-color: white;
     padding: 22px;
     border-radius: 16px;
-    margin-bottom: 16px;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
-}
-
-.task-list h3,
-.task-card h3 {
-    font-size: 18px;
     margin-bottom: 17px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.task-list p,
-.task-card p {
-    color: #64748b;
-    font-size: 14px;
-    margin-top: 15px;
+.task-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 25px rgba(30, 41, 59, 0.09);
 }
 
-/* Priority Labels */
+.task-card h3 {
+    font-size: 17px;
+    margin-bottom: 17px;
+    color: #1e293b;
+    line-height: 1.5;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   7. PRIORITY LABELS
+========================================== */
+
 .priority-high,
 .priority-medium,
 .priority-low {
     display: inline-block;
-    padding: 8px 14px;
+    padding: 7px 13px;
     border-radius: 30px;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
 }
 
 .priority-high {
@@ -180,8 +226,113 @@ form button:hover {
     color: #07834e;
 }
 
-/* Responsive Design */
+
+/* ==========================================
+   8. TASK ACTION BUTTONS
+========================================== */
+
+.task-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #edf0f5;
+}
+
+.task-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 12px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+/* Move Left Button */
+
+.task-actions button[data-action="left"] {
+    background-color: #edf2ff;
+    color: #315bd6;
+    border-color: #dce6ff;
+}
+
+.task-actions button[data-action="left"]:hover {
+    background-color: #dce6ff;
+    border-color: #b9ccff;
+    transform: translateX(-3px);
+    box-shadow: 0 4px 10px rgba(49, 91, 214, 0.12);
+}
+
+/* Move Right Button */
+
+.task-actions button[data-action="right"] {
+    background: linear-gradient(135deg, #3567ed, #244fc5);
+    color: white;
+    box-shadow: 0 3px 8px rgba(53, 103, 237, 0.15);
+}
+
+.task-actions button[data-action="right"]:hover {
+    background: linear-gradient(135deg, #244fc5, #193da4);
+    transform: translateX(3px);
+    box-shadow: 0 6px 13px rgba(53, 103, 237, 0.25);
+}
+
+/* Delete Button */
+
+.task-actions button[data-action="delete"] {
+    background-color: #fff0f0;
+    color: #dc4545;
+    border-color: #ffe0e0;
+}
+
+.task-actions button[data-action="delete"]:hover {
+    background-color: #ffe0e0;
+    border-color: #ffbcbc;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(220, 69, 69, 0.12);
+}
+
+/* Button Click Effect */
+
+.task-actions button:active {
+    transform: scale(0.96);
+}
+
+
+/* ==========================================
+   9. ACCESSIBILITY
+========================================== */
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid rgba(53, 103, 237, 0.4);
+    outline-offset: 3px;
+}
+
+
+/* ==========================================
+   10. RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 900px) {
+
+    .kanban-board {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
 @media (max-width: 768px) {
+
     body {
         padding: 15px;
     }
@@ -210,4 +361,23 @@ form button:hover {
         align-items: flex-start;
         gap: 10px;
     }
+
+}
+
+@media (max-width: 400px) {
+
+    .task-actions {
+        gap: 7px;
+    }
+
+    .task-actions button {
+        flex: 1 1 auto;
+        padding: 9px 8px;
+        font-size: 11px;
+    }
+
+    .kanban {
+        font-size: 24px;
+    }
+
 }
