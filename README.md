@@ -3,15 +3,17 @@
 A simple and responsive Kanban Board built using HTML and CSS to manage and organize tasks.
 
 ## Features
-- Three columns: To Do, In Progress, and Completed.
-- Task cards with priority levels.
-- Due dates for tasks.
-- Add Task form.
-- Responsive design for mobile screens.
+- Add tasks with priority selection.
+- Move tasks between To Do, In Progress and Completed.
+- Delete tasks with confirmation.
+- Edit task titles on double-click.
+- Dynamic task rendering and automatic column counts.
+- Responsive and modern UI.
 
 ## Technologies Used
 - HTML5
 - CSS3
+- JavaScript
 
 ## How to Run
 1. Clone the repository.
