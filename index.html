@@ -1,92 +1,65 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KANBAN BOARD</title>
-    <link rel="stylesheet" href='style.css'>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
     <header>
         <h1 class="kanban">KANBAN BOARD</h1>
         <p>Plan.Organize.Achieve</p>
     </header>
 
-    <section>   
+    <section>
         <h2>Add New Task</h2>
-        <form>
-            <input type="text" placeholder="Enter Task Name" required>
-            <select>
-                <option>Low</option>
-                <option selected>Medium</option>
-                <option>High</option>
+
+        <form id="add-task-form">
+            <input
+                type="text"
+                id="task-title"
+                placeholder="Enter Task Name"
+                required
+            >
+
+            <select id="task-priority">
+                <option value="Low">Low</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="High">High</option>
             </select>
-            <button type="Button">Add Task</button>
+
+            <button type="submit">Add Task</button>
         </form>
     </section>
+
     <h2>Task List</h2>
 
-
     <main class="kanban-board">
-       
-       <section class ="To-do">
-        <h2>To Do</h2>
-        <div class="task-card">
-            <h3>Design website</h3>
-             <span class="priority-high">High</span>
-             <p>Due: Dec 5, 2026</p>
-    
-        </div>
-       
-        <div class="task-card">
-                <h3>Write API Documentation</h3>
-                <span class="priority-medium">Medium</span>
-                <p>Due: Dec 6, 2026</p>
-        </div>
 
-        <div class="task-card">
-                <h3>Write API Documentation</h3>
-                <span class="priority-medium">Medium</span>
-                <p>Due: Dec 6, 2026</p>
-        </div>
+        <!-- To Do Column -->
+        <section class="To-do" data-status="todo">
+            <h2>To Do (<span id="todo-count">0</span>)</h2>
+            <div class="task-list" id="todo-list"></div>
         </section>
 
-    <!--Task in Progress--> 
-    <section class="In-progress">
-        <h2>In Progress</h2>
-        <div class="task-card">
-            <h3>Develop Frontend</h3>
-            <span class="priority-high">High</span>
-            <p>Due: Dec 7, 2026</p>
-        </div>
+        <!-- In Progress Column -->
+        <section class="In-progress" data-status="doing">
+            <h2>In Progress (<span id="doing-count">0</span>)</h2>
+            <div class="task-list" id="doing-list"></div>
+        </section>
 
-        <div class="task-card">
-            <h3>Test Application</h3>
-            <span class="priority-medium">Medium</span>
-            <p>Due: Dec 8, 2026</p>
-        </div>
-    </section>
+        <!-- Completed Column -->
+        <section class="Completed" data-status="done">
+            <h2>Completed (<span id="done-count">0</span>)</h2>
+            <div class="task-list" id="done-list"></div>
+        </section>
 
-    <!--Completed Task-->
-    <section class="Completed"> 
-        <h2>Completed</h2>
-        <div class="task-card">
-            <h3>Set up Project Repository</h3>
-            <span class="priority-low">Low</span>
-            <p>Due: Dec 4, 2026</p>
-        </div>
-
-        <div class="task-card">
-            <h3>Conduct User Research</h3>
-            <span class="priority-medium">Medium</span>
-            <p>Due: Dec 5, 2026</p>
-        </div>
-    </section>
     </main>
 
-
-
-
     <script src="script.js"></script>
+
 </body>
 </html>
