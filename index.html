@@ -1,44 +1,61 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KANBAN BOARD</title>
+
+    <meta
+        name="description"
+        content="A responsive Kanban task management board built with HTML, CSS and JavaScript."
+    >
+
+    <title>Kanban Board</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-    <!-- Header -->
+    <!-- HEADER -->
     <header>
         <h1 class="kanban">KANBAN BOARD</h1>
-        <p>Plan.Organize.Achieve</p>
+        <p>Plan. Organize. Achieve.</p>
     </header>
 
-    <!-- Add New Task -->
-    <section>
+
+    <!-- ADD NEW TASK -->
+    <section class="form-container">
+
         <h2>Add New Task</h2>
 
         <form id="add-task-form">
+
             <input
                 type="text"
                 id="task-title"
                 placeholder="Enter Task Name"
+                aria-label="Task title"
                 required
             >
 
-            <select id="task-priority">
+            <select id="task-priority" aria-label="Task priority">
                 <option value="Low">Low</option>
                 <option value="Medium" selected>Medium</option>
                 <option value="High">High</option>
             </select>
 
             <button type="submit">Add Task</button>
+
         </form>
+
     </section>
 
-    <!-- Week 3: Search Tasks -->
+
+    <!-- SEARCH TASKS -->
     <section class="search-container">
+
         <h2>Search Tasks</h2>
 
         <input
@@ -47,45 +64,78 @@
             placeholder="Search tasks by title..."
             aria-label="Search tasks by title"
         >
+
     </section>
 
-    <!-- Week 3: Import Sample Tasks -->
+
+    <!-- IMPORT SAMPLE TASKS -->
     <section class="import-container">
+
         <h2>Import Sample Tasks</h2>
 
         <button type="button" id="import-tasks-btn">
             Import Sample Tasks
         </button>
 
-        <p id="import-status" aria-live="polite"></p>
+        <p id="import-status" role="status" aria-live="polite"></p>
+
     </section>
 
-    <!-- Task Board -->
-    <h2>Task List</h2>
+
+    <!-- TASK BOARD -->
+    <h2 class="board-heading">Task List</h2>
 
     <main class="kanban-board">
 
-        <!-- To Do Column -->
-        <section class="To-do" data-status="todo">
-            <h2>To Do (<span id="todo-count">0</span>)</h2>
+        <!-- SCREEN READER ANNOUNCEMENT -->
+        <p
+            id="board-announcement"
+            class="visually-hidden"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+        ></p>
+
+
+        <!-- TO DO COLUMN -->
+        <section class="To-do" data-status="todo" aria-label="To Do tasks">
+
+            <h2>
+                To Do (<span id="todo-count">0</span>)
+            </h2>
+
             <div class="task-list" id="todo-list"></div>
+
         </section>
 
-        <!-- In Progress Column -->
-        <section class="In-progress" data-status="doing">
-            <h2>In Progress (<span id="doing-count">0</span>)</h2>
+
+        <!-- IN PROGRESS COLUMN -->
+        <section class="In-progress" data-status="doing" aria-label="In Progress tasks">
+
+            <h2>
+                In Progress (<span id="doing-count">0</span>)
+            </h2>
+
             <div class="task-list" id="doing-list"></div>
+
         </section>
 
-        <!-- Completed Column -->
-        <section class="Completed" data-status="done">
-            <h2>Completed (<span id="done-count">0</span>)</h2>
+
+        <!-- COMPLETED COLUMN -->
+        <section class="Completed" data-status="done" aria-label="Completed tasks">
+
+            <h2>
+                Completed (<span id="done-count">0</span>)
+            </h2>
+
             <div class="task-list" id="done-list"></div>
+
         </section>
 
     </main>
 
-    <!-- JavaScript -->
+
+    <!-- JAVASCRIPT -->
     <script src="script.js"></script>
 
 </body>
