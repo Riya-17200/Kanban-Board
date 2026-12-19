@@ -47,7 +47,62 @@ header p {
 
 
 /* ==========================================
-   3. ADD NEW TASK SECTION
+   3. ADD TASK SECTION
+========================================== */
+
+#add-task-form {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+#add-task-form input,
+#add-task-form select {
+    padding: 17px;
+    border: 1px solid #dce1e8;
+    border-radius: 12px;
+    font-size: 16px;
+    outline: none;
+    transition: 0.25s ease;
+}
+
+#add-task-form input:focus,
+#add-task-form select:focus {
+    border-color: #3567ed;
+    box-shadow: 0 0 0 4px rgba(53, 103, 237, 0.1);
+}
+
+#add-task-form input {
+    flex: 2;
+    min-width: 0;
+}
+
+#add-task-form select {
+    flex: 1;
+    background-color: white;
+}
+
+#add-task-form button {
+    flex: 0.8;
+    padding: 17px;
+    background: linear-gradient(135deg, #3567ed, #244fc5);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+#add-task-form button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(53, 103, 237, 0.25);
+}
+
+
+/* ==========================================
+   4. COMMON SECTION STYLING
 ========================================== */
 
 body > section {
@@ -63,59 +118,82 @@ body > section h2 {
     margin-bottom: 20px;
 }
 
-form {
-    display: flex;
-    align-items: center;
-    gap: 15px;
+
+/* ==========================================
+   5. WEEK 3 - SEARCH SECTION
+========================================== */
+
+.search-container h2 {
+    font-size: 22px;
+    margin-bottom: 15px;
 }
 
-form input,
-form select {
-    padding: 17px;
+#search-input {
+    width: 100%;
+    padding: 16px 18px;
     border: 1px solid #dce1e8;
     border-radius: 12px;
-    font-size: 16px;
+    font-size: 15px;
+    font-family: inherit;
+    background-color: #fafbff;
     outline: none;
     transition: 0.25s ease;
 }
 
-form input:focus,
-form select:focus {
+#search-input:focus {
     border-color: #3567ed;
+    background-color: white;
     box-shadow: 0 0 0 4px rgba(53, 103, 237, 0.1);
 }
 
-form input {
-    flex: 2;
-    min-width: 0;
-}
-
-form select {
-    flex: 1;
-    background-color: white;
-}
-
-form button {
-    flex: 0.8;
-    padding: 17px;
-    background: linear-gradient(135deg, #3567ed, #244fc5);
-    color: white;
-    border: none;
-    border-radius: 12px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: 0.3s ease;
-}
-
-form button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 7px 16px rgba(53, 103, 237, 0.25);
+#search-input::placeholder {
+    color: #94a3b8;
 }
 
 
 /* ==========================================
-   4. KANBAN BOARD
+   6. WEEK 3 - IMPORT SECTION
+========================================== */
+
+.import-container h2 {
+    font-size: 22px;
+    margin-bottom: 15px;
+}
+
+#import-tasks-btn {
+    padding: 14px 22px;
+    background: linear-gradient(135deg, #3567ed, #244fc5);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+#import-tasks-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(53, 103, 237, 0.25);
+}
+
+#import-tasks-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#import-status {
+    margin-top: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #07834e;
+}
+
+
+/* ==========================================
+   7. KANBAN BOARD
 ========================================== */
 
 .kanban-board {
@@ -149,7 +227,7 @@ form button:hover {
 
 
 /* ==========================================
-   5. COLUMN HEADINGS
+   8. COLUMN HEADINGS
 ========================================== */
 
 .kanban-board section h2 {
@@ -161,7 +239,7 @@ form button:hover {
 
 
 /* ==========================================
-   6. TASK CARDS
+   9. TASK CARDS
 ========================================== */
 
 .task-list {
@@ -197,7 +275,7 @@ form button:hover {
 
 
 /* ==========================================
-   7. PRIORITY LABELS
+   10. PRIORITY LABELS
 ========================================== */
 
 .priority-high,
@@ -228,7 +306,7 @@ form button:hover {
 
 
 /* ==========================================
-   8. TASK ACTION BUTTONS
+   11. TASK ACTION BUTTONS
 ========================================== */
 
 .task-actions {
@@ -256,7 +334,7 @@ form button:hover {
     transition: all 0.25s ease;
 }
 
-/* Move Left Button */
+/* Move Left */
 
 .task-actions button[data-action="left"] {
     background-color: #edf2ff;
@@ -271,7 +349,7 @@ form button:hover {
     box-shadow: 0 4px 10px rgba(49, 91, 214, 0.12);
 }
 
-/* Move Right Button */
+/* Move Right */
 
 .task-actions button[data-action="right"] {
     background: linear-gradient(135deg, #3567ed, #244fc5);
@@ -285,7 +363,7 @@ form button:hover {
     box-shadow: 0 6px 13px rgba(53, 103, 237, 0.25);
 }
 
-/* Delete Button */
+/* Delete */
 
 .task-actions button[data-action="delete"] {
     background-color: #fff0f0;
@@ -300,15 +378,13 @@ form button:hover {
     box-shadow: 0 4px 10px rgba(220, 69, 69, 0.12);
 }
 
-/* Button Click Effect */
-
 .task-actions button:active {
     transform: scale(0.96);
 }
 
 
 /* ==========================================
-   9. ACCESSIBILITY
+   12. ACCESSIBILITY
 ========================================== */
 
 button:focus-visible,
@@ -320,7 +396,7 @@ select:focus-visible {
 
 
 /* ==========================================
-   10. RESPONSIVE DESIGN
+   13. RESPONSIVE DESIGN
 ========================================== */
 
 @media (max-width: 900px) {
@@ -345,15 +421,16 @@ select:focus-visible {
         min-height: auto;
     }
 
-    form {
+    #add-task-form {
         flex-direction: column;
         align-items: stretch;
     }
 
-    form input,
-    form select,
-    form button {
+    #add-task-form input,
+    #add-task-form select,
+    #add-task-form button {
         width: 100%;
+        flex: none;
     }
 
     header {
@@ -362,9 +439,17 @@ select:focus-visible {
         gap: 10px;
     }
 
+    body > section {
+        padding: 22px;
+    }
+
 }
 
 @media (max-width: 400px) {
+
+    body {
+        padding: 10px;
+    }
 
     .task-actions {
         gap: 7px;

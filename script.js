@@ -1,13 +1,34 @@
 
 // ==========================================
-// 1. TASKS ARRAY
+// 1. LOCAL STORAGE & TASKS ARRAY
 // ==========================================
 
-const tasks = [
-    { id: 1, title: "Design homepage", priority: "High", status: "todo" },
-    { id: 2, title: "Create login page", priority: "Medium", status: "doing" },
-    { id: 3, title: "Fix navigation", priority: "Low", status: "done" }
-];
+const STORAGE_KEY = "taskflow-tasks";
+
+function loadTasks() {
+    try {
+        const savedTasks = localStorage.getItem(STORAGE_KEY);
+
+        if (savedTasks === null) {
+            return [];
+        }
+
+        const parsedTasks = JSON.parse(savedTasks);
+
+        return Array.isArray(parsedTasks) ? parsedTasks : [];
+
+    } catch (error) {
+        console.error("Error loading tasks:", error);
+        return [];
+    }
+}
+
+const tasks = loadTasks();
+
+// Save tasks to localStorage
+function saveTasks() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+}
 
 // ==========================================
 // 2. SELECT HTML ELEMENTS
@@ -22,6 +43,11 @@ const titleInput = document.getElementById("task-title");
 const priorityInput = document.getElementById("task-priority");
 
 const board = document.querySelector(".kanban-board");
+
+// Week 3 elements
+const searchInput = document.getElementById("search-input");
+const importButton = document.getElementById("import-tasks-btn");
+const importStatus = document.getElementById("import-status");
 
 const statuses = ["todo", "doing", "done"];
 
@@ -41,7 +67,14 @@ function render() {
     doingList.innerHTML = "";
     doneList.innerHTML = "";
 
-    tasks.forEach(task => {
+    // Filter tasks without changing original array
+    const searchText = searchInput.value.trim().toLowerCase();
+
+    const visibleTasks = tasks.filter(task =>
+        task.title.toLowerCase().includes(searchText)
+    );
+
+    visibleTasks.forEach(task => {
 
         const card = document.createElement("div");
         card.className = "task-card";
@@ -75,7 +108,7 @@ function render() {
         }
 
         // Move to next column
-        if (currentIndex < statuses.length - 1) {
+        if (currentIndex < statuses.length - 1 && currentIndex !== -1) {
 
             const rightButton = document.createElement("button");
 
@@ -115,15 +148,15 @@ function render() {
 
     });
 
-    // Update column counts
+    // Update visible column counts
     document.getElementById("todo-count").textContent =
-        tasks.filter(task => task.status === "todo").length;
+        visibleTasks.filter(task => task.status === "todo").length;
 
     document.getElementById("doing-count").textContent =
-        tasks.filter(task => task.status === "doing").length;
+        visibleTasks.filter(task => task.status === "doing").length;
 
     document.getElementById("done-count").textContent =
-        tasks.filter(task => task.status === "done").length;
+        visibleTasks.filter(task => task.status === "done").length;
 }
 
 // ==========================================
@@ -151,6 +184,7 @@ form.addEventListener("submit", function(event) {
 
     tasks.push(newTask);
 
+    saveTasks();
     render();
 
     form.reset();
@@ -204,6 +238,7 @@ board.addEventListener("click", function(event) {
         return;
     }
 
+    saveTasks();
     render();
 
 });
@@ -240,12 +275,73 @@ board.addEventListener("dblclick", function(event) {
 
     task.title = updatedTitle.trim();
 
+    saveTasks();
     render();
 
 });
 
 // ==========================================
-// 7. INITIAL RENDER
+// 7. IMPORT SAMPLE TASKS FROM API
+// ==========================================
+
+importButton.addEventListener("click", async function() {
+
+    importButton.disabled = true;
+    importButton.textContent = "Importing...";
+    importStatus.textContent = "";
+
+    try {
+
+        const response = await fetch(
+            "https://jsonplaceholder.typicode.com/todos?_limit=5"
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to fetch tasks");
+        }
+
+        const data = await response.json();
+
+        const importedTasks = data.map((item, index) => ({
+            id: Date.now() + index,
+            title: item.title,
+            priority: "Low",
+            status: item.completed ? "done" : "todo"
+        }));
+
+        tasks.push(...importedTasks);
+
+        saveTasks();
+        render();
+
+        importStatus.textContent = "5 sample tasks imported successfully!";
+
+    } catch (error) {
+
+        console.error("Import error:", error);
+
+        importStatus.textContent =
+            "Unable to import tasks. Please check your internet connection and try again.";
+
+    } finally {
+
+        importButton.disabled = false;
+        importButton.textContent = "Import Sample Tasks";
+
+    }
+
+});
+
+// ==========================================
+// 8. LIVE SEARCH
+// ==========================================
+
+searchInput.addEventListener("input", function() {
+    render();
+});
+
+// ==========================================
+// 9. INITIAL RENDER
 // ==========================================
 
 render();
