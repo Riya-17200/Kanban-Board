@@ -1,4 +1,3 @@
-
 // ==========================================
 // 1. LOCAL STORAGE & TASKS ARRAY
 // ==========================================
@@ -27,7 +26,8 @@ function loadTasks() {
             validStatuses.includes(task.status)
         ).map(task => ({
             ...task,
-            id: Number(task.id)
+            id: Number(task.id),
+            dueDate: task.dueDate || null
         }));
 
     } catch (error) {
@@ -74,6 +74,7 @@ const doneList = document.getElementById("done-list");
 const form = document.getElementById("add-task-form");
 const titleInput = document.getElementById("task-title");
 const priorityInput = document.getElementById("task-priority");
+const dueDateInput = document.getElementById("task-due-date");
 
 const board = document.querySelector(".kanban-board");
 
@@ -81,6 +82,11 @@ const searchInput = document.getElementById("search-input");
 const importButton = document.getElementById("import-tasks-btn");
 const importStatus = document.getElementById("import-status");
 const boardAnnouncement = document.getElementById("board-announcement");
+
+const progressBar = document.getElementById("progress-bar");
+const progressFill = document.getElementById("progress-fill");
+const progressPercentage = document.getElementById("progress-percentage");
+const progressText = document.getElementById("progress-text");
 
 const statuses = ["todo", "doing", "done"];
 
@@ -98,7 +104,63 @@ function announce(message) {
 
 
 // ==========================================
-// 3. RENDER FUNCTION
+// 3. DATE HELPERS
+// ==========================================
+
+function getTodayDate() {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+function formatDate(dateString) {
+    if (!dateString) return "";
+
+    const [year, month, day] = dateString.split("-");
+
+    return `${day}/${month}/${year}`;
+}
+
+function isOverdue(task) {
+    return Boolean(
+        task.dueDate &&
+        task.dueDate < getTodayDate() &&
+        task.status !== "done"
+    );
+}
+
+
+// ==========================================
+// 4. UPDATE COMPLETION PROGRESS
+// ==========================================
+
+function updateProgress() {
+    const totalTasks = tasks.length;
+
+    const completedTasks = tasks.filter(
+        task => task.status === "done"
+    ).length;
+
+    const percentage = totalTasks === 0
+        ? 0
+        : Math.round((completedTasks / totalTasks) * 100);
+
+    progressFill.style.width = `${percentage}%`;
+
+    progressPercentage.textContent = `${percentage}%`;
+
+    progressText.textContent =
+        `${completedTasks} of ${totalTasks} tasks completed`;
+
+    progressBar.setAttribute("aria-valuenow", percentage);
+}
+
+
+// ==========================================
+// 5. RENDER FUNCTION
 // ==========================================
 
 function render() {
@@ -119,12 +181,19 @@ function render() {
         card.className = "task-card";
         card.dataset.id = task.id;
 
-        // Enable drag and drop
         card.draggable = true;
+
+        const overdue = isOverdue(task);
+
+        if (overdue) {
+            card.classList.add("overdue");
+        }
 
         card.setAttribute(
             "aria-label",
-            `Task: ${task.title}. Priority: ${task.priority}. Use the move buttons to change its column.`
+            `Task: ${task.title}. Priority: ${task.priority}. ${
+                overdue ? "This task is overdue." : ""
+            } Use the move buttons to change its column.`
         );
 
         const title = document.createElement("h3");
@@ -133,6 +202,28 @@ function render() {
         const priority = document.createElement("span");
         priority.textContent = task.priority;
         priority.className = "priority-" + task.priority.toLowerCase();
+
+        card.appendChild(title);
+        card.appendChild(priority);
+
+        // Show due date if available
+        if (task.dueDate) {
+
+            const dueDate = document.createElement("p");
+            dueDate.className = "task-due-date";
+
+            if (overdue) {
+                dueDate.textContent =
+                    `⚠ Overdue · Due: ${formatDate(task.dueDate)}`;
+
+                dueDate.classList.add("overdue-label");
+            } else {
+                dueDate.textContent =
+                    `Due: ${formatDate(task.dueDate)}`;
+            }
+
+            card.appendChild(dueDate);
+        }
 
         const actions = document.createElement("div");
         actions.className = "task-actions";
@@ -179,8 +270,6 @@ function render() {
 
         actions.appendChild(deleteButton);
 
-        card.appendChild(title);
-        card.appendChild(priority);
         card.appendChild(actions);
 
         if (task.status === "todo") {
@@ -202,11 +291,14 @@ function render() {
 
     document.getElementById("done-count").textContent =
         visibleTasks.filter(task => task.status === "done").length;
+
+    // Progress is based on ALL tasks, not only search results
+    updateProgress();
 }
 
 
 // ==========================================
-// 4. ADD NEW TASK
+// 6. ADD NEW TASK
 // ==========================================
 
 form.addEventListener("submit", function(event) {
@@ -215,6 +307,7 @@ form.addEventListener("submit", function(event) {
 
     const title = titleInput.value.trim();
     const priority = priorityInput.value;
+    const dueDate = dueDateInput.value || null;
 
     if (title === "") {
         alert("Please enter a task name!");
@@ -227,10 +320,17 @@ form.addEventListener("submit", function(event) {
         return;
     }
 
+    if (dueDate && dueDate < getTodayDate()) {
+        alert("Please select today or a future date for the due date.");
+        dueDateInput.focus();
+        return;
+    }
+
     const newTask = {
         id: generateTaskId(),
         title: title,
         priority: priority,
+        dueDate: dueDate,
         status: "todo"
     };
 
@@ -248,7 +348,7 @@ form.addEventListener("submit", function(event) {
 
 
 // ==========================================
-// 5. MOVE & DELETE TASKS
+// 7. MOVE & DELETE TASKS
 // ==========================================
 
 board.addEventListener("click", function(event) {
@@ -326,7 +426,7 @@ board.addEventListener("click", function(event) {
 
 
 // ==========================================
-// 6. EDIT TASK TITLE
+// 8. EDIT TASK TITLE
 // ==========================================
 
 board.addEventListener("dblclick", function(event) {
@@ -368,10 +468,9 @@ board.addEventListener("dblclick", function(event) {
 
 
 // ==========================================
-// 7. WEEK 4 - DRAG AND DROP
+// 9. WEEK 4 - DRAG AND DROP
 // ==========================================
 
-// Start dragging a task
 board.addEventListener("dragstart", function(event) {
 
     const card = event.target.closest(".task-card");
@@ -385,8 +484,6 @@ board.addEventListener("dragstart", function(event) {
 
 });
 
-
-// Allow dropping over columns
 board.addEventListener("dragover", function(event) {
 
     const column = event.target.closest("[data-status]");
@@ -403,8 +500,6 @@ board.addEventListener("dragover", function(event) {
 
 });
 
-
-// Highlight the column being entered
 board.addEventListener("dragenter", function(event) {
 
     const column = event.target.closest("[data-status]");
@@ -419,8 +514,6 @@ board.addEventListener("dragenter", function(event) {
 
 });
 
-
-// Remove highlight when leaving a column
 board.addEventListener("dragleave", function(event) {
 
     const column = event.target.closest("[data-status]");
@@ -438,8 +531,6 @@ board.addEventListener("dragleave", function(event) {
 
 });
 
-
-// Drop task into another column
 board.addEventListener("drop", function(event) {
 
     const column = event.target.closest("[data-status]");
@@ -458,7 +549,6 @@ board.addEventListener("drop", function(event) {
         task => Number(task.id) === taskId
     );
 
-    // Remove all column highlights
     board.querySelectorAll("[data-status]").forEach(item => {
         item.classList.remove("drag-over");
     });
@@ -485,8 +575,6 @@ board.addEventListener("drop", function(event) {
 
 });
 
-
-// Clean up after dragging
 board.addEventListener("dragend", function() {
 
     board.querySelectorAll(".task-card").forEach(card => {
@@ -501,10 +589,9 @@ board.addEventListener("dragend", function() {
 
 
 // ==========================================
-// 8. IMPORT SAMPLE TASKS FROM API
+// 10. IMPORT SAMPLE TASKS FROM API
 // ==========================================
 
-// Readable names for API sample tasks
 const sampleTaskNames = {
     1: "Plan weekly tasks",
     2: "Complete assigned tasks",
@@ -540,7 +627,6 @@ importButton.addEventListener("click", async function() {
                 sampleTaskNames[item.id] ||
                 item.title.charAt(0).toUpperCase() + item.title.slice(1);
 
-            // Check whether this API task already exists
             const existingTask = tasks.find(task =>
                 task.apiId === item.id ||
                 task.title === item.title
@@ -548,7 +634,6 @@ importButton.addEventListener("click", async function() {
 
             if (existingTask) {
 
-                // Update old imported task title
                 if (existingTask.title === item.title) {
                     existingTask.title = readableTitle;
                 }
@@ -559,12 +644,12 @@ importButton.addEventListener("click", async function() {
                 return;
             }
 
-            // All newly imported tasks go into To Do
             tasks.push({
                 id: generateTaskId(),
                 apiId: item.id,
                 title: readableTitle,
                 priority: "Low",
+                dueDate: null,
                 status: "todo"
             });
 
@@ -598,7 +683,7 @@ importButton.addEventListener("click", async function() {
 
 
 // ==========================================
-// 9. LIVE SEARCH
+// 11. LIVE SEARCH
 // ==========================================
 
 searchInput.addEventListener("input", function() {
@@ -607,7 +692,7 @@ searchInput.addEventListener("input", function() {
 
 
 // ==========================================
-// 10. INITIAL RENDER
+// 12. INITIAL RENDER
 // ==========================================
 
 render();

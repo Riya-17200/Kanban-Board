@@ -1,37 +1,24 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <meta
-        name="description"
-        content="A responsive Kanban task management board built with HTML, CSS and JavaScript."
-    >
-
+    <meta name="description" content="A responsive Kanban task management board built with HTML, CSS and JavaScript.">
     <title>Kanban Board</title>
-
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <!-- HEADER -->
     <header>
         <h1 class="kanban">KANBAN BOARD</h1>
         <p>Plan. Organize. Achieve.</p>
     </header>
 
-
-    <!-- ADD NEW TASK -->
     <section class="form-container">
-
         <h2>Add New Task</h2>
 
         <form id="add-task-form">
-
             <input
                 type="text"
                 id="task-title"
@@ -46,48 +33,61 @@
                 <option value="High">High</option>
             </select>
 
+            <input
+                type="date"
+                id="task-due-date"
+                aria-label="Task due date"
+                title="Optional task due date"
+            >
+
             <button type="submit">Add Task</button>
-
         </form>
-
     </section>
 
-
-    <!-- SEARCH TASKS -->
     <section class="search-container">
-
         <h2>Search Tasks</h2>
-
         <input
             type="text"
             id="search-input"
             placeholder="Search tasks by title..."
             aria-label="Search tasks by title"
         >
-
     </section>
 
-
-    <!-- IMPORT SAMPLE TASKS -->
     <section class="import-container">
-
         <h2>Import Sample Tasks</h2>
-
         <button type="button" id="import-tasks-btn">
             Import Sample Tasks
         </button>
-
         <p id="import-status" role="status" aria-live="polite"></p>
-
     </section>
 
+    <!-- TASK COMPLETION PROGRESS -->
+    <section class="progress-container">
+        <div class="progress-heading">
+            <h2>Task Completion Progress</h2>
+            <span id="progress-percentage">0%</span>
+        </div>
 
-    <!-- TASK BOARD -->
+        <div
+            class="progress-track"
+            role="progressbar"
+            aria-label="Task completion progress"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            id="progress-bar"
+        >
+            <div id="progress-fill"></div>
+        </div>
+
+        <p id="progress-text">0 of 0 tasks completed</p>
+    </section>
+
     <h2 class="board-heading">Task List</h2>
 
     <main class="kanban-board">
 
-        <!-- SCREEN READER ANNOUNCEMENT -->
         <p
             id="board-announcement"
             class="visually-hidden"
@@ -96,47 +96,23 @@
             aria-atomic="true"
         ></p>
 
-
-        <!-- TO DO COLUMN -->
         <section class="To-do" data-status="todo" aria-label="To Do tasks">
-
-            <h2>
-                To Do (<span id="todo-count">0</span>)
-            </h2>
-
+            <h2>To Do (<span id="todo-count">0</span>)</h2>
             <div class="task-list" id="todo-list"></div>
-
         </section>
 
-
-        <!-- IN PROGRESS COLUMN -->
         <section class="In-progress" data-status="doing" aria-label="In Progress tasks">
-
-            <h2>
-                In Progress (<span id="doing-count">0</span>)
-            </h2>
-
+            <h2>In Progress (<span id="doing-count">0</span>)</h2>
             <div class="task-list" id="doing-list"></div>
-
         </section>
 
-
-        <!-- COMPLETED COLUMN -->
         <section class="Completed" data-status="done" aria-label="Completed tasks">
-
-            <h2>
-                Completed (<span id="done-count">0</span>)
-            </h2>
-
+            <h2>Completed (<span id="done-count">0</span>)</h2>
             <div class="task-list" id="done-list"></div>
-
         </section>
 
     </main>
 
-
-    <!-- JAVASCRIPT -->
     <script src="script.js"></script>
-
 </body>
 </html>
