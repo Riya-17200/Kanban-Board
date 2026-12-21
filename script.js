@@ -5,35 +5,26 @@
 
 const STORAGE_KEY = "taskflow-tasks";
 
-const statuses = ["todo", "doing", "done"];
-
-const statusNames = {
-    todo: "To Do",
-    doing: "In Progress",
-    done: "Completed"
-};
+const validStatuses = ["todo", "doing", "done"];
+const validPriorities = ["Low", "Medium", "High"];
 
 function loadTasks() {
     try {
         const savedTasks = localStorage.getItem(STORAGE_KEY);
 
-        if (savedTasks === null) {
-            return [];
-        }
+        if (!savedTasks) return [];
 
         const parsedTasks = JSON.parse(savedTasks);
 
-        if (!Array.isArray(parsedTasks)) {
-            return [];
-        }
+        if (!Array.isArray(parsedTasks)) return [];
 
-        // Keep only valid tasks
         return parsedTasks.filter(task =>
             task &&
             Number.isFinite(Number(task.id)) &&
             typeof task.title === "string" &&
-            ["Low", "Medium", "High"].includes(task.priority) &&
-            statuses.includes(task.status)
+            task.title.trim() !== "" &&
+            validPriorities.includes(task.priority) &&
+            validStatuses.includes(task.status)
         ).map(task => ({
             ...task,
             id: Number(task.id)
@@ -47,24 +38,28 @@ function loadTasks() {
 
 const tasks = loadTasks();
 
-function saveTasks() {
-    try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-    } catch (error) {
-        console.error("Error saving tasks:", error);
-        alert("Unable to save tasks. Please check your browser storage.");
-    }
-}
+let lastGeneratedId = 0;
 
-// Generate unique task ID
 function generateTaskId() {
-    let id = Date.now();
+    let id = Math.max(Date.now(), lastGeneratedId + 1);
 
-    while (tasks.some(task => task.id === id)) {
+    while (tasks.some(task => Number(task.id) === id)) {
         id++;
     }
 
+    lastGeneratedId = id;
     return id;
+}
+
+function saveTasks() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+        return true;
+    } catch (error) {
+        console.error("Error saving tasks:", error);
+        alert("Unable to save tasks. Your browser storage may be full.");
+        return false;
+    }
 }
 
 
@@ -87,6 +82,13 @@ const importButton = document.getElementById("import-tasks-btn");
 const importStatus = document.getElementById("import-status");
 const boardAnnouncement = document.getElementById("board-announcement");
 
+const statuses = ["todo", "doing", "done"];
+
+const statusNames = {
+    todo: "To Do",
+    doing: "In Progress",
+    done: "Completed"
+};
 
 function announce(message) {
     if (boardAnnouncement) {
@@ -114,42 +116,28 @@ function render() {
     visibleTasks.forEach(task => {
 
         const card = document.createElement("div");
-
         card.className = "task-card";
         card.dataset.id = task.id;
 
-        // Week 4: Enable drag and drop
+        // Enable drag and drop
         card.draggable = true;
-
-        card.setAttribute(
-            "role",
-            "group"
-        );
 
         card.setAttribute(
             "aria-label",
             `Task: ${task.title}. Priority: ${task.priority}. Use the move buttons to change its column.`
         );
 
-        // Task title
         const title = document.createElement("h3");
         title.textContent = task.title;
 
-        // Priority
         const priority = document.createElement("span");
-
         priority.textContent = task.priority;
+        priority.className = "priority-" + task.priority.toLowerCase();
 
-        priority.className =
-            "priority-" + task.priority.toLowerCase();
-
-        // Action buttons container
         const actions = document.createElement("div");
-
         actions.className = "task-actions";
 
         const currentIndex = statuses.indexOf(task.status);
-
 
         // Move to previous column
         if (currentIndex > 0) {
@@ -157,8 +145,7 @@ function render() {
             const leftButton = document.createElement("button");
 
             leftButton.textContent =
-                "← Move to " +
-                statusNames[statuses[currentIndex - 1]];
+                "← Move to " + statusNames[statuses[currentIndex - 1]];
 
             leftButton.type = "button";
             leftButton.dataset.action = "left";
@@ -167,19 +154,13 @@ function render() {
             actions.appendChild(leftButton);
         }
 
-
         // Move to next column
-        if (
-            currentIndex < statuses.length - 1 &&
-            currentIndex !== -1
-        ) {
+        if (currentIndex >= 0 && currentIndex < statuses.length - 1) {
 
             const rightButton = document.createElement("button");
 
             rightButton.textContent =
-                "Move to " +
-                statusNames[statuses[currentIndex + 1]] +
-                " →";
+                "Move to " + statusNames[statuses[currentIndex + 1]] + " →";
 
             rightButton.type = "button";
             rightButton.dataset.action = "right";
@@ -187,7 +168,6 @@ function render() {
 
             actions.appendChild(rightButton);
         }
-
 
         // Delete button
         const deleteButton = document.createElement("button");
@@ -199,29 +179,19 @@ function render() {
 
         actions.appendChild(deleteButton);
 
-
-        // Add elements to card
         card.appendChild(title);
         card.appendChild(priority);
         card.appendChild(actions);
 
-
-        // Add card to correct column
         if (task.status === "todo") {
-
             todoList.appendChild(card);
-
         } else if (task.status === "doing") {
-
             doingList.appendChild(card);
-
         } else if (task.status === "done") {
-
             doneList.appendChild(card);
         }
 
     });
-
 
     // Update column counts
     document.getElementById("todo-count").textContent =
@@ -232,7 +202,6 @@ function render() {
 
     document.getElementById("done-count").textContent =
         visibleTasks.filter(task => task.status === "done").length;
-
 }
 
 
@@ -248,36 +217,32 @@ form.addEventListener("submit", function(event) {
     const priority = priorityInput.value;
 
     if (title === "") {
-
         alert("Please enter a task name!");
         titleInput.focus();
+        return;
+    }
 
+    if (!validPriorities.includes(priority)) {
+        alert("Please select a valid priority!");
         return;
     }
 
     const newTask = {
-
         id: generateTaskId(),
-
         title: title,
-
         priority: priority,
-
         status: "todo"
-
     };
 
     tasks.push(newTask);
 
     saveTasks();
-
     render();
 
     form.reset();
 
+    announce(`Task ${title} added successfully.`);
     titleInput.focus();
-
-    announce(`Task ${title} added to To Do.`);
 
 });
 
@@ -290,86 +255,72 @@ board.addEventListener("click", function(event) {
 
     const button = event.target.closest("button");
 
-    if (!button || !board.contains(button)) {
-        return;
-    }
+    if (!button || !board.contains(button)) return;
 
     const taskId = Number(button.dataset.id);
-
     const action = button.dataset.action;
 
-    const task = tasks.find(task => task.id === taskId);
+    const task = tasks.find(
+        task => Number(task.id) === taskId
+    );
 
-    if (!task) {
-        return;
-    }
+    if (!task) return;
 
     const currentIndex = statuses.indexOf(task.status);
 
-    const oldStatus = task.status;
-
-
-    // Move left
     if (action === "left" && currentIndex > 0) {
 
+        const oldStatus = task.status;
         task.status = statuses[currentIndex - 1];
 
-    }
+        saveTasks();
+        render();
 
-    // Move right
-    else if (
+        announce(
+            `${task.title} moved from ${statusNames[oldStatus]} to ${statusNames[task.status]}.`
+        );
+
+    } else if (
         action === "right" &&
+        currentIndex >= 0 &&
         currentIndex < statuses.length - 1
     ) {
 
+        const oldStatus = task.status;
         task.status = statuses[currentIndex + 1];
 
-    }
+        saveTasks();
+        render();
 
-    // Delete task
-    else if (action === "delete") {
+        announce(
+            `${task.title} moved from ${statusNames[oldStatus]} to ${statusNames[task.status]}.`
+        );
+
+    } else if (action === "delete") {
 
         const confirmed = confirm(
             "Are you sure you want to delete this task?"
         );
 
-        if (!confirmed) {
-            return;
-        }
+        if (!confirmed) return;
 
         const taskIndex = tasks.findIndex(
-            task => task.id === taskId
+            task => Number(task.id) === taskId
         );
 
         if (taskIndex !== -1) {
 
-            const deletedTitle = task.title;
+            const deletedTitle = tasks[taskIndex].title;
 
             tasks.splice(taskIndex, 1);
 
             saveTasks();
-
             render();
 
-            announce(`Task ${deletedTitle} deleted.`);
-
+            announce(`Task ${deletedTitle} deleted successfully.`);
         }
 
-        return;
-
-    } else {
-
-        return;
     }
-
-
-    saveTasks();
-
-    render();
-
-    announce(
-        `${task.title} moved from ${statusNames[oldStatus]} to ${statusNames[task.status]}.`
-    );
 
 });
 
@@ -382,43 +333,36 @@ board.addEventListener("dblclick", function(event) {
 
     const titleElement = event.target.closest(".task-card h3");
 
-    if (!titleElement) {
-        return;
-    }
+    if (!titleElement) return;
 
     const card = titleElement.closest(".task-card");
-
     const taskId = Number(card.dataset.id);
 
-    const task = tasks.find(task => task.id === taskId);
+    const task = tasks.find(
+        task => Number(task.id) === taskId
+    );
 
-    if (!task) {
-        return;
-    }
+    if (!task) return;
 
     const updatedTitle = prompt(
         "Enter the updated task title:",
         task.title
     );
 
-    if (updatedTitle === null) {
-        return;
-    }
+    if (updatedTitle === null) return;
 
     if (updatedTitle.trim() === "") {
-
         alert("Task title cannot be empty!");
-
         return;
     }
 
+    const oldTitle = task.title;
     task.title = updatedTitle.trim();
 
     saveTasks();
-
     render();
 
-    announce(`Task updated to ${task.title}.`);
+    announce(`Task updated from ${oldTitle} to ${task.title}.`);
 
 });
 
@@ -427,21 +371,14 @@ board.addEventListener("dblclick", function(event) {
 // 7. WEEK 4 - DRAG AND DROP
 // ==========================================
 
-
 // Start dragging a task
 board.addEventListener("dragstart", function(event) {
 
     const card = event.target.closest(".task-card");
 
-    if (!card) {
-        return;
-    }
+    if (!card) return;
 
-    event.dataTransfer.setData(
-        "text/plain",
-        card.dataset.id
-    );
-
+    event.dataTransfer.setData("text/plain", card.dataset.id);
     event.dataTransfer.effectAllowed = "move";
 
     card.classList.add("dragging");
@@ -454,22 +391,15 @@ board.addEventListener("dragover", function(event) {
 
     const column = event.target.closest("[data-status]");
 
-    if (!column || !board.contains(column)) {
-        return;
-    }
+    if (!column || !board.contains(column)) return;
 
     event.preventDefault();
 
     event.dataTransfer.dropEffect = "move";
 
-    // Remove highlight from other columns
     board.querySelectorAll("[data-status]").forEach(item => {
-        if (item !== column) {
-            item.classList.remove("drag-over");
-        }
+        item.classList.toggle("drag-over", item === column);
     });
-
-    column.classList.add("drag-over");
 
 });
 
@@ -479,13 +409,13 @@ board.addEventListener("dragenter", function(event) {
 
     const column = event.target.closest("[data-status]");
 
-    if (!column || !board.contains(column)) {
-        return;
-    }
+    if (!column || !board.contains(column)) return;
 
     event.preventDefault();
 
-    column.classList.add("drag-over");
+    board.querySelectorAll("[data-status]").forEach(item => {
+        item.classList.toggle("drag-over", item === column);
+    });
 
 });
 
@@ -495,12 +425,8 @@ board.addEventListener("dragleave", function(event) {
 
     const column = event.target.closest("[data-status]");
 
-    if (!column || !board.contains(column)) {
-        return;
-    }
+    if (!column || !board.contains(column)) return;
 
-    // Do not remove highlight when moving between
-    // elements inside the same column
     if (
         event.relatedTarget &&
         column.contains(event.relatedTarget)
@@ -518,9 +444,7 @@ board.addEventListener("drop", function(event) {
 
     const column = event.target.closest("[data-status]");
 
-    if (!column || !board.contains(column)) {
-        return;
-    }
+    if (!column || !board.contains(column)) return;
 
     event.preventDefault();
 
@@ -530,43 +454,31 @@ board.addEventListener("drop", function(event) {
 
     const newStatus = column.dataset.status;
 
-    const task = tasks.find(task => task.id === taskId);
-
+    const task = tasks.find(
+        task => Number(task.id) === taskId
+    );
 
     // Remove all column highlights
     board.querySelectorAll("[data-status]").forEach(item => {
         item.classList.remove("drag-over");
     });
 
+    if (!task || !statuses.includes(newStatus)) return;
 
-    if (!task || !statuses.includes(newStatus)) {
-        return;
-    }
-
-
-    // Check if task is already in this column
     if (task.status === newStatus) {
-
         announce(
             `Task ${task.title} is already in ${statusNames[newStatus]}.`
         );
-
         return;
     }
 
-
     const oldStatus = task.status;
 
-    // Update task status
     task.status = newStatus;
 
-    // Save updated status
     saveTasks();
-
-    // Update board
     render();
 
-    // Screen reader announcement
     announce(
         `${task.title} moved from ${statusNames[oldStatus]} to ${statusNames[newStatus]}.`
     );
@@ -592,12 +504,19 @@ board.addEventListener("dragend", function() {
 // 8. IMPORT SAMPLE TASKS FROM API
 // ==========================================
 
+// Readable names for API sample tasks
+const sampleTaskNames = {
+    1: "Plan weekly tasks",
+    2: "Complete assigned tasks",
+    3: "Review project progress",
+    4: "Organize project files",
+    5: "Test application features"
+};
+
 importButton.addEventListener("click", async function() {
 
     importButton.disabled = true;
-
     importButton.textContent = "Importing...";
-
     importStatus.textContent = "";
 
     try {
@@ -612,28 +531,54 @@ importButton.addEventListener("click", async function() {
 
         const data = await response.json();
 
-        const importedTasks = data.map(item => ({
+        let importedCount = 0;
+        let updatedCount = 0;
 
-            id: generateTaskId(),
+        data.forEach(item => {
 
-            title: item.title,
+            const readableTitle =
+                sampleTaskNames[item.id] ||
+                item.title.charAt(0).toUpperCase() + item.title.slice(1);
 
-            priority: "Low",
+            // Check whether this API task already exists
+            const existingTask = tasks.find(task =>
+                task.apiId === item.id ||
+                task.title === item.title
+            );
 
-            status: item.completed ? "done" : "todo"
+            if (existingTask) {
 
-        }));
+                // Update old imported task title
+                if (existingTask.title === item.title) {
+                    existingTask.title = readableTitle;
+                }
 
-        tasks.push(...importedTasks);
+                existingTask.apiId = item.id;
+                updatedCount++;
+
+                return;
+            }
+
+            // All newly imported tasks go into To Do
+            tasks.push({
+                id: generateTaskId(),
+                apiId: item.id,
+                title: readableTitle,
+                priority: "Low",
+                status: "todo"
+            });
+
+            importedCount++;
+
+        });
 
         saveTasks();
-
         render();
 
         importStatus.textContent =
-            "5 sample tasks imported successfully!";
+            `${importedCount} new sample tasks added to To Do. ${updatedCount} existing tasks checked.`;
 
-        announce("5 sample tasks imported successfully.");
+        announce("Sample tasks imported successfully into To Do.");
 
     } catch (error) {
 
@@ -645,7 +590,6 @@ importButton.addEventListener("click", async function() {
     } finally {
 
         importButton.disabled = false;
-
         importButton.textContent = "Import Sample Tasks";
 
     }
@@ -658,9 +602,7 @@ importButton.addEventListener("click", async function() {
 // ==========================================
 
 searchInput.addEventListener("input", function() {
-
     render();
-
 });
 
 
