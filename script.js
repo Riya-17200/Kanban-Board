@@ -1,3 +1,4 @@
+
 // ==========================================
 // 1. LOCAL STORAGE & TASKS ARRAY
 // ==========================================
@@ -109,12 +110,16 @@ function announce(message) {
 
 function getTodayDate() {
     const today = new Date();
+
     const year = today.getFullYear();
     const month = String(today.getMonth() + 1).padStart(2, "0");
     const day = String(today.getDate()).padStart(2, "0");
 
     return `${year}-${month}-${day}`;
 }
+
+// Prevent selecting past dates
+dueDateInput.min = getTodayDate();
 
 function formatDate(dateString) {
     if (!dateString) return "";
@@ -180,7 +185,6 @@ function render() {
         const card = document.createElement("div");
         card.className = "task-card";
         card.dataset.id = task.id;
-
         card.draggable = true;
 
         const overdue = isOverdue(task);
@@ -206,7 +210,7 @@ function render() {
         card.appendChild(title);
         card.appendChild(priority);
 
-        // Show due date if available
+        // Display due date
         if (task.dueDate) {
 
             const dueDate = document.createElement("p");
@@ -292,7 +296,7 @@ function render() {
     document.getElementById("done-count").textContent =
         visibleTasks.filter(task => task.status === "done").length;
 
-    // Progress is based on ALL tasks, not only search results
+    // Progress uses all tasks, not only search results
     updateProgress();
 }
 
@@ -320,8 +324,9 @@ form.addEventListener("submit", function(event) {
         return;
     }
 
+    // Prevent past dates
     if (dueDate && dueDate < getTodayDate()) {
-        alert("Please select today or a future date for the due date.");
+        alert("Past dates are not allowed. Please select today or a future date.");
         dueDateInput.focus();
         return;
     }
@@ -340,6 +345,9 @@ form.addEventListener("submit", function(event) {
     render();
 
     form.reset();
+
+    // Restore today's minimum date after resetting the form
+    dueDateInput.min = getTodayDate();
 
     announce(`Task ${title} added successfully.`);
     titleInput.focus();
@@ -468,7 +476,7 @@ board.addEventListener("dblclick", function(event) {
 
 
 // ==========================================
-// 9. WEEK 4 - DRAG AND DROP
+// 9. DRAG AND DROP
 // ==========================================
 
 board.addEventListener("dragstart", function(event) {
@@ -589,7 +597,7 @@ board.addEventListener("dragend", function() {
 
 
 // ==========================================
-// 10. IMPORT SAMPLE TASKS FROM API
+// 10. IMPORT SAMPLE TASKS
 // ==========================================
 
 const sampleTaskNames = {
